@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js / Build outputs
+.next/
+**/.next/
+.next-dev/
+**/.next-dev/
+out/
+dist/
+**/dist/
+build/
+
+# Environment variables & secrets (ห้ามอัปโหลดขึ้น GitHub)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Archify visual-check temporary sidecars
+*.visual-check.*
+
+# Uploaded runtime files & SQL dumps
+backend/uploads/
+*.sql
+*.dump
+
+# Local reference / misc temp folders
+Supplier&Receipt/
+การเงิน.jpg

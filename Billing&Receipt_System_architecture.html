@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ผังสถาปัตยกรรมและกระบวนการทำงานระบบการเงิน (AR Finance System Architecture)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f8fafc;
+      --paper-card: #ffffff;
+      --ink: #0f172a;
+      --ink-strong: #020617;
+      --muted: #475569;
+      --soft: #64748b;
+      --rule: rgba(15, 23, 42, 0.08);
+      --rule-solid: #cbd5e1;
+      --accent: #2563eb;
+      --accent-tint: rgba(37, 99, 235, 0.06);
+      --accent-border: #93c5fd;
+      --emerald: #059669;
+      --emerald-tint: rgba(5, 150, 105, 0.06);
+      --link: #0284c7;
+      --font-title: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Geist', 'Sarabun', -apple-system, sans-serif;
+      --font-mono: 'Geist Mono', monospace;
+    }
+
+    [data-theme="dark"] {
+      --paper: #090d16;
+      --paper-card: #131b2e;
+      --ink: #f1f5f9;
+      --ink-strong: #ffffff;
+      --muted: #94a3b8;
+      --soft: #64748b;
+      --rule: rgba(241, 245, 249, 0.10);
+      --rule-solid: #334155;
+      --accent: #3b82f6;
+      --accent-tint: rgba(59, 130, 246, 0.12);
+      --accent-border: #1d4ed8;
+      --emerald: #10b981;
+      --emerald-tint: rgba(16, 185, 129, 0.12);
+      --link: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--rule-solid);
+    }
+
+    .header-text h1 {
+      font-family: var(--font-title);
+      font-size: 38px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink-strong);
+    }
+
+    .header-text p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-port {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--paper-card);
+      border: 1px solid var(--rule-solid);
+      border-radius: 6px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Diagram Canvas Container */
+    .diagram-container {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--paper-card);
+      border: 1px solid var(--rule-solid);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    svg.diagram-svg {
+      width: 100%;
+      min-width: 1240px;
+      height: auto;
+      display: block;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .summary-card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule-solid);
+      border-radius: 8px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .card-dot.emerald { background: var(--emerald); }
+    .card-dot.muted { background: var(--muted); }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--soft);
+      padding: 12px 0;
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header>
+      <div class="header-text">
+        <h1>Finance System Architecture & E2E Workflow</h1>
+        <p>
+          <span>สถาปัตยกรรมระบบการเงินและการจัดการลูกหนี้การค้า (Accounts Receivable)</span>
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="badge-port">UI: 5016 · API: 5006</span>
+      </div>
+    </header>
+
+    <!-- Interactive Diagram Container -->
+    <div class="diagram-container">
+      <svg id="architectureSvg" class="diagram-svg" viewBox="0 0 1240 760" role="img" aria-labelledby="finance-arch-title finance-arch-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="finance-arch-title">ผังสถาปัตยกรรมและกระบวนการทำงานระบบการเงิน Finance System</title>
+        <desc id="finance-arch-desc">ผังแสดงกระบวนการทำงานตั้งแต่การนำเข้าไฟล์เอกสาร, การจับคู่ Invoice QAD, การออกใบวางบิล, พิมพ์ใบเสร็จ, การกระทบยอดเงินโอน, และการจัดเก็บฐานข้อมูลพร้อมระบบ Audit Log</desc>
+
+        <defs>
+          <!-- Grid Pattern -->
+          <pattern id="grid-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.75" fill="var(--rule)" />
+          </pattern>
+
+          <!-- Standard Connectors -->
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--muted)" />
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--accent)" />
+          </marker>
+          <marker id="arrow-emerald" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--emerald)" />
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--link)" />
+          </marker>
+        </defs>
+
+        <!-- Base Background -->
+        <rect width="100%" height="100%" fill="var(--paper)" />
+        <rect width="100%" height="100%" fill="url(#grid-dots)" />
+
+        <!-- ========================================== -->
+        <!-- 1. TIER BOUNDARY ZONES                     -->
+        <!-- ========================================== -->
+
+        <!-- Zone 1: Data Ingestion & Client Portal -->
+        <rect x="24" y="28" width="340" height="660" rx="10" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+        <rect x="40" y="20" width="168" height="18" rx="3" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1" />
+        <text x="124" y="32" fill="var(--soft)" font-family="var(--font-mono)" font-size="9" font-weight="600" text-anchor="middle" letter-spacing="0.1em">TIER 1 · CLIENT & INGESTION</text>
+
+        <!-- Zone 2: Core Processing & Business Logic -->
+        <rect x="388" y="28" width="464" height="660" rx="10" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+        <rect x="404" y="20" width="194" height="18" rx="3" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1" />
+        <text x="501" y="32" fill="var(--soft)" font-family="var(--font-mono)" font-size="9" font-weight="600" text-anchor="middle" letter-spacing="0.1em">TIER 2 · BUSINESS SERVICES & API</text>
+
+        <!-- Zone 3: Storage & Audit Data Layer -->
+        <rect x="876" y="28" width="340" height="660" rx="10" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+        <rect x="892" y="20" width="186" height="18" rx="3" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1" />
+        <text x="985" y="32" fill="var(--soft)" font-family="var(--font-mono)" font-size="9" font-weight="600" text-anchor="middle" letter-spacing="0.1em">TIER 3 · PERSISTENCE & AUDIT</text>
+
+
+        <!-- ========================================== -->
+        <!-- 2. CONNECTORS (DRAWN FIRST FOR Z-ORDER)   -->
+        <!-- ========================================== -->
+
+        <!-- Arrow: Excel / OCR -> Next.js Upload Module -->
+        <path d="M 194,116 V 152" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)" />
+        <rect x="162" y="126" width="64" height="14" rx="2" fill="var(--paper)" />
+        <text x="194" y="136" fill="var(--soft)" font-family="var(--font-mono)" font-size="8" text-anchor="middle">PARSED DATA</text>
+
+        <!-- Arrow: Next.js Client Portal -> Express Backend API (Primary Bridge) -->
+        <path d="M 324,200 H 428" fill="none" stroke="var(--link)" stroke-width="1.4" marker-end="url(#arrow-link)" />
+        <rect x="348" y="192" width="60" height="16" rx="2" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="0.8" />
+        <text x="378" y="203" fill="var(--link)" font-family="var(--font-mono)" font-size="8.5" font-weight="600" text-anchor="middle">REST / JSON</text>
+
+        <!-- Arrow: Express API Gateway -> Auto-Match Engine (Focal Flow) -->
+        <path d="M 548,242 V 280" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="506" y="253" width="84" height="14" rx="2" fill="var(--paper)" />
+        <text x="548" y="263" fill="var(--accent)" font-family="var(--font-mono)" font-size="8" font-weight="600" text-anchor="middle">MATCH REQUEST</text>
+
+        <!-- Arrow: Auto-Match Engine -> Billing Note Engine -->
+        <path d="M 548,362 V 400" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)" />
+        <rect x="502" y="373" width="92" height="14" rx="2" fill="var(--paper)" />
+        <text x="548" y="383" fill="var(--soft)" font-family="var(--font-mono)" font-size="8" text-anchor="middle">MATCHED PAIRS</text>
+
+        <!-- Arrow: Billing Note Engine -> Receipt & Envelope Generator -->
+        <path d="M 548,482 V 520" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)" />
+        <rect x="506" y="493" width="84" height="14" rx="2" fill="var(--paper)" />
+        <text x="548" y="503" fill="var(--soft)" font-family="var(--font-mono)" font-size="8" text-anchor="middle">CONFIRMED BILL</text>
+
+        <!-- Arrow: Receipt Generator -> Actual Payment Reconciler -->
+        <path d="M 548,602 V 620" fill="none" stroke="var(--emerald)" stroke-width="1.4" marker-end="url(#arrow-emerald)" />
+
+        <!-- Orthogonal Elbow: Backend Services -> MySQL Database Tables -->
+        <!-- Match Engine to Invoices DB Table -->
+        <path d="M 670,320 H 770 Q 778,320 778,312 V 198 Q 778,190 786,190 H 912" 
+              fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)" />
+        
+        <!-- Billing Notes to Billing DB Table -->
+        <path d="M 670,440 H 830 Q 838,440 838,338 Q 838,330 846,330 H 912" 
+              fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)" />
+
+        <!-- Receipt & Envelope to Receipts & Envelopes DB Table -->
+        <path d="M 670,560 H 850 Q 858,560 858,478 Q 858,470 866,470 H 912" 
+              fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)" />
+
+        <!-- Reconciler to Payments & Deduction Table -->
+        <path d="M 670,645 H 912" fill="none" stroke="var(--emerald)" stroke-width="1.3" marker-end="url(#arrow-emerald)" />
+
+        <!-- Security & Audit Stream (Right Elbow into Audit Log) -->
+        <path d="M 670,200 H 790 Q 798,200 798,592 Q 798,600 806,600 H 912" 
+              fill="none" stroke="var(--soft)" stroke-dasharray="5,4" stroke-width="1.2" marker-end="url(#arrow)" />
+        <rect x="760" y="380" width="76" height="15" rx="2" fill="var(--paper)" />
+        <text x="798" y="391" fill="var(--soft)" font-family="var(--font-mono)" font-size="8" text-anchor="middle">AUDIT TRACE</text>
+
+
+        <!-- ========================================== -->
+        <!-- 3. NODES & BOXES (TIER 1: CLIENT LAYER)    -->
+        <!-- ========================================== -->
+
+        <!-- Node 1.1: File Sources (Excel / OCR) -->
+        <g id="node-sources">
+          <rect x="64" y="56" width="260" height="60" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="74" y="66" width="60" height="12" rx="2" fill="var(--rule)" />
+          <text x="104" y="75" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle" letter-spacing="0.08em">INGESTION</text>
+          <text x="74" y="94" fill="var(--ink-strong)" font-family="var(--font-sans)" font-size="13" font-weight="600">QAD Excel & PDF Invoices</text>
+          <text x="74" y="108" fill="var(--soft)" font-family="var(--font-mono)" font-size="9">Excel Parser + Gemini AI OCR</text>
+        </g>
+
+        <!-- Node 1.2: Next.js Frontend Portal (Client Container) -->
+        <g id="node-frontend">
+          <rect x="64" y="152" width="260" height="490" rx="8" fill="var(--accent-tint)" stroke="var(--accent-border)" stroke-width="1.2" />
+          <rect x="76" y="164" width="76" height="14" rx="2" fill="var(--accent)" />
+          <text x="114" y="174" fill="#ffffff" font-family="var(--font-mono)" font-size="8" font-weight="600" text-anchor="middle" letter-spacing="0.08em">NEXT.JS 16</text>
+          <text x="76" y="196" fill="var(--ink-strong)" font-family="var(--font-sans)" font-size="14" font-weight="700">Financial Web Interface</text>
+          <text x="76" y="210" fill="var(--soft)" font-family="var(--font-mono)" font-size="9">App Router · Port 5016 · Pan-Scroll</text>
+
+          <!-- Sub-module mini cards inside frontend -->
+          <rect x="76" y="226" width="236" height="48" rx="5" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="0.8" />
+          <text x="88" y="244" fill="var(--ink)" font-family="var(--font-sans)" font-size="11.5" font-weight="600">1. Invoice Management (/invoices)</text>
+          <text x="88" y="260" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">จับคู่ LC/LI/EC/EI, Auto-Match Dialog</text>
+
+          <rect x="76" y="284" width="236" height="48" rx="5" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="0.8" />
+          <text x="88" y="302" fill="var(--ink)" font-family="var(--font-sans)" font-size="11.5" font-weight="600">2. Billing Notes (/billing-notes)</text>
+          <text x="88" y="318" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">ออกใบวางบิล, เลือกรอบบิล, จัดกลุ่มลูกค้า</text>
+
+          <rect x="76" y="342" width="236" height="48" rx="5" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="0.8" />
+          <text x="88" y="360" fill="var(--ink)" font-family="var(--font-sans)" font-size="11.5" font-weight="600">3. Receipts & Print (/receipts)</text>
+          <text x="88" y="376" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">พิมพ์ใบเสร็จ (ต้นฉบับ/หน้าซองจดหมาย A4)</text>
+
+          <rect x="76" y="400" width="236" height="48" rx="5" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="0.8" />
+          <text x="88" y="418" fill="var(--ink)" font-family="var(--font-sans)" font-size="11.5" font-weight="600">4. Monthly Statements (/statements)</text>
+          <text x="88" y="434" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">สเตทเม้นต์รายเดือน, Export Multi-Sheets</text>
+
+          <rect x="76" y="458" width="236" height="48" rx="5" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="0.8" />
+          <text x="88" y="476" fill="var(--ink)" font-family="var(--font-sans)" font-size="11.5" font-weight="600">5. Cash Collection (/collection)</text>
+          <text x="88" y="492" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">ติดตามรับเงิน, คำนวณวัน Due ตาม Credit Term</text>
+
+          <rect x="76" y="516" width="236" height="48" rx="5" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="0.8" />
+          <text x="88" y="534" fill="var(--ink)" font-family="var(--font-sans)" font-size="11.5" font-weight="600">6. Actual Payment (/payments)</text>
+          <text x="88" y="550" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">กระทบยอดเงินรับจริง, หัก ณ ที่จ่าย 1-3%</text>
+
+          <rect x="76" y="574" width="236" height="54" rx="5" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="0.8" />
+          <text x="88" y="592" fill="var(--ink)" font-family="var(--font-sans)" font-size="11.5" font-weight="600">7. Masters & Security (/settings)</text>
+          <text x="88" y="608" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">Credit Terms, Customers, Audit Log, RBAC</text>
+        </g>
+
+
+        <!-- ========================================== -->
+        <!-- 4. NODES & BOXES (TIER 2: BACKEND & ENGINE)-->
+        <!-- ========================================== -->
+
+        <!-- Node 2.1: API Gateway & Auth Controller -->
+        <g id="node-gateway">
+          <rect x="428" y="152" width="242" height="90" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="440" y="164" width="70" height="12" rx="2" fill="var(--rule)" />
+          <text x="475" y="173" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle" letter-spacing="0.08em">EXPRESS TS</text>
+          <text x="440" y="194" fill="var(--ink-strong)" font-family="var(--font-sans)" font-size="13" font-weight="600">API Gateway & Router</text>
+          <text x="440" y="210" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">JWT Auth · CORS · RBAC Permissions</text>
+          <text x="440" y="226" fill="var(--soft)" font-family="var(--font-mono)" font-size="9">Port: 5006 · Mandatory Void Reason</text>
+        </g>
+
+        <!-- Node 2.2: FOCAL NODE - Invoice Match Engine -->
+        <g id="node-matchengine">
+          <rect x="428" y="280" width="242" height="82" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.8" />
+          <rect x="440" y="292" width="94" height="12" rx="2" fill="var(--accent)" />
+          <text x="487" y="301" fill="#ffffff" font-family="var(--font-mono)" font-size="7.5" font-weight="700" text-anchor="middle" letter-spacing="0.08em">FOCAL CORE</text>
+          <text x="440" y="322" fill="var(--ink-strong)" font-family="var(--font-sans)" font-size="13.5" font-weight="700">Auto-Match Invoice Engine</text>
+          <text x="440" y="338" fill="var(--muted)" font-family="var(--font-sans)" font-size="10">จับคู่ LI+LC (ในประเทศ) & EI+EC (ส่งออก)</text>
+          <text x="440" y="352" fill="var(--accent)" font-family="var(--font-mono)" font-size="8.5" font-weight="600">Cross-Company · Exact / Fuzzy Amounts</text>
+        </g>
+
+        <!-- Node 2.3: Billing Note Generator -->
+        <g id="node-billingengine">
+          <rect x="428" y="400" width="242" height="82" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="440" y="412" width="70" height="12" rx="2" fill="var(--rule)" />
+          <text x="475" y="421" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle" letter-spacing="0.08em">BUSINESS</text>
+          <text x="440" y="442" fill="var(--ink-strong)" font-family="var(--font-sans)" font-size="13" font-weight="600">Billing Note Engine</text>
+          <text x="440" y="458" fill="var(--muted)" font-family="var(--font-sans)" font-size="10">สร้างเลขใบวางบิล BN-YYYYMMDD-XXX</text>
+          <text x="440" y="472" fill="var(--soft)" font-family="var(--font-mono)" font-size="8.5">Due Date Calculator (Credit Terms & Offsets)</text>
+        </g>
+
+        <!-- Node 2.4: Receipt & Envelope Generator -->
+        <g id="node-receiptengine">
+          <rect x="428" y="520" width="242" height="82" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="440" y="532" width="70" height="12" rx="2" fill="var(--rule)" />
+          <text x="475" y="541" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle" letter-spacing="0.08em">SERVICES</text>
+          <text x="440" y="562" fill="var(--ink-strong)" font-family="var(--font-sans)" font-size="13" font-weight="600">Receipt & Envelope Service</text>
+          <text x="440" y="578" fill="var(--muted)" font-family="var(--font-sans)" font-size="10">PDF Generator · ใบเสร็จ Itemized/Summary</text>
+          <text x="440" y="592" fill="var(--soft)" font-family="var(--font-mono)" font-size="8.5">Exact Envelope Matcher (คัดกรองรหัสตรงเป๊ะ)</text>
+        </g>
+
+        <!-- Node 2.5: Cash Reconciler & Settlement -->
+        <g id="node-reconciler">
+          <rect x="428" y="620" width="242" height="52" rx="6" fill="var(--emerald-tint)" stroke="var(--emerald)" stroke-width="1.2" />
+          <text x="440" y="640" fill="var(--emerald)" font-family="var(--font-sans)" font-size="12" font-weight="700">Actual Payment & Reconciliation</text>
+          <text x="440" y="656" fill="var(--muted)" font-family="var(--font-mono)" font-size="8.5">หัก WHT, ค่าธรรมเนียมธนาคาร, ปิดยอดเสร็จสมบูรณ์</text>
+        </g>
+
+
+        <!-- ========================================== -->
+        <!-- 5. NODES & BOXES (TIER 3: PERSISTENCE)     -->
+        <!-- ========================================== -->
+
+        <!-- Node 3.1: MySQL Master Instance -->
+        <g id="node-mysql">
+          <rect x="912" y="56" width="268" height="60" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="924" y="66" width="60" height="12" rx="2" fill="var(--rule)" />
+          <text x="954" y="75" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle" letter-spacing="0.08em">DATABASE</text>
+          <text x="924" y="94" fill="var(--ink-strong)" font-family="var(--font-sans)" font-size="13" font-weight="600">MySQL Database (Sequelize ORM)</text>
+          <text x="924" y="108" fill="var(--soft)" font-family="var(--font-mono)" font-size="9">Relational Integrity · UTF8MB4 Collation</text>
+        </g>
+
+        <!-- Node 3.2: Invoices & Matches Table -->
+        <g id="node-db-invoices">
+          <rect x="912" y="152" width="268" height="106" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="924" y="162" width="56" height="12" rx="2" fill="var(--rule)" />
+          <text x="952" y="171" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle">TABLE</text>
+          <text x="924" y="190" fill="var(--ink-strong)" font-family="var(--font-mono)" font-size="12" font-weight="600">ar_invoices</text>
+          <text x="924" y="206" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">รายการ Invoice QAD, รหัสบิล (LC/LI/EC/EI)</text>
+          <text x="924" y="222" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">สถานะจับคู่: is_matched, match_group_id</text>
+          <text x="924" y="238" fill="var(--soft)" font-family="var(--font-mono)" font-size="8.5">Indexed: invoice_no, customer_code, date</text>
+        </g>
+
+        <!-- Node 3.3: Billing Notes Table -->
+        <g id="node-db-billing">
+          <rect x="912" y="280" width="268" height="96" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="924" y="290" width="56" height="12" rx="2" fill="var(--rule)" />
+          <text x="952" y="299" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle">TABLE</text>
+          <text x="924" y="318" fill="var(--ink-strong)" font-family="var(--font-mono)" font-size="12" font-weight="600">billing_notes & items</text>
+          <text x="924" y="334" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">หัวใบวางบิล, จำนวนเงินรวม, วันครบกำหนด</text>
+          <text x="924" y="350" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">สถานะใบวางบิล: pending, billed, cancelled</text>
+          <text x="924" y="364" fill="var(--soft)" font-family="var(--font-mono)" font-size="8.5">Foreign Key linking to ar_invoices</text>
+        </g>
+
+        <!-- Node 3.4: Receipts & Envelopes Table -->
+        <g id="node-db-receipts">
+          <rect x="912" y="398" width="268" height="110" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="924" y="408" width="56" height="12" rx="2" fill="var(--rule)" />
+          <text x="952" y="417" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle">TABLE</text>
+          <text x="924" y="436" fill="var(--ink-strong)" font-family="var(--font-mono)" font-size="12" font-weight="600">receipts & envelope_addresses</text>
+          <text x="924" y="452" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">ใบเสร็จรับเงิน, ยอดสุทธิ, รอบวันที่พิมพ์</text>
+          <text x="924" y="468" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">ที่อยู่จัดส่งซองจดหมาย: exact customer_code</text>
+          <text x="924" y="484" fill="var(--soft)" font-family="var(--font-mono)" font-size="8.5">Fallback to customers registered address</text>
+        </g>
+
+        <!-- Node 3.5: Audit Logs & Security Store -->
+        <g id="node-db-audit">
+          <rect x="912" y="530" width="268" height="142" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+          <rect x="924" y="540" width="60" height="12" rx="2" fill="var(--rule)" />
+          <text x="954" y="549" fill="var(--soft)" font-family="var(--font-mono)" font-size="7.5" font-weight="600" text-anchor="middle">SECURITY</text>
+          <text x="924" y="568" fill="var(--ink-strong)" font-family="var(--font-mono)" font-size="12" font-weight="600">audit_logs & actual_payments</text>
+          <text x="924" y="584" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">บันทึกประวัติการกระทำที่ไม่สามารถแก้ไขได้</text>
+          <text x="924" y="600" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">• บังคับระบุเหตุผลในการยกเลิก/ลบ (Void Reason)</text>
+          <text x="924" y="616" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">• รายการกระทบยอดเงินรับจริง & หัก ณ ที่จ่าย</text>
+          <text x="924" y="632" fill="var(--muted)" font-family="var(--font-sans)" font-size="10.5">• ติดตาม IP Address, User Email, Timestamp</text>
+          <text x="924" y="654" fill="var(--soft)" font-family="var(--font-mono)" font-size="8.5">Immutable Audit Trail for Financial Compliance</text>
+        </g>
+
+
+        <!-- ========================================== -->
+        <!-- 6. BOTTOM LEGEND STRIP                     -->
+        <!-- ========================================== -->
+        <rect x="24" y="704" width="1192" height="42" rx="6" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+        
+        <!-- Legend Item 1 -->
+        <rect x="42" y="718" width="14" height="14" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="64" y="729" fill="var(--ink)" font-family="var(--font-sans)" font-size="11" font-weight="600">Core Processing Engine (Focal)</text>
+
+        <!-- Legend Item 2 -->
+        <line x1="280" y1="725" x2="310" y2="725" stroke="var(--link)" stroke-width="1.8" marker-end="url(#arrow-link)" />
+        <text x="320" y="729" fill="var(--ink)" font-family="var(--font-sans)" font-size="11">Client-to-API Communication (HTTP/REST)</text>
+
+        <!-- Legend Item 3 -->
+        <line x1="575" y1="725" x2="605" y2="725" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arrow-emerald)" />
+        <text x="615" y="729" fill="var(--ink)" font-family="var(--font-sans)" font-size="11">Payment Settlement & Cash Inflow</text>
+
+        <!-- Legend Item 4 -->
+        <line x1="840" y1="725" x2="870" y2="725" stroke="var(--soft)" stroke-dasharray="5,4" stroke-width="1.5" marker-end="url(#arrow)" />
+        <text x="880" y="729" fill="var(--ink)" font-family="var(--font-sans)" font-size="11">Immutable Audit Logging Stream</text>
+
+        <!-- Legend Item 5 -->
+        <rect x="1080" y="719" width="12" height="12" rx="2" fill="var(--paper-card)" stroke="var(--rule-solid)" stroke-width="1" />
+        <text x="1100" y="729" fill="var(--soft)" font-family="var(--font-mono)" font-size="10">System Component</text>
+
+      </svg>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="card-eyebrow">
+          <span class="card-dot"></span>
+          <span>Core Workflow · การจับคู่และการวางบิล</span>
+        </div>
+        <h3 class="card-title">Auto-Matching & Billing Pipeline</h3>
+        <p class="card-desc">
+          ระบบนำเข้าข้อมูลบิลจากระบบ QAD ทั้งบิลในประเทศ (LI/LC) และบิลส่งออก (EI/EC) ผ่าน Auto-Match Engine เพื่อตรวจสอบจับคู่ยอดเงินข้ามบริษัทและจัดทำใบวางบิลตามรอบ Credit Term อัตโนมัติ พร้อมระบบป้องกันการลบบิลที่จับคู่แล้ว
+        </p>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-eyebrow">
+          <span class="card-dot emerald"></span>
+          <span>Settlement · กระทบยอดเงินและการพิมพ์</span>
+        </div>
+        <h3 class="card-title">Receipts, Envelopes & Cash Flow</h3>
+        <p class="card-desc">
+          สร้างใบเสร็จรับเงินทั้งแบบแจกแจงรายการ (Itemized) และแบบสรุปยอด (Summary) พร้อมพิมพ์หน้าซองจดหมาย A4 โดยใช้ระบบค้นหาที่อยู่จัดส่งตรงเป๊ะ (Exact Match) และบันทึกยอดเงินรับจริงที่หักภาษี ณ ที่จ่าย (WHT 1-3%)
+        </p>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-eyebrow">
+          <span class="card-dot muted"></span>
+          <span>Compliance · ความโปร่งใสและความปลอดภัย</span>
+        </div>
+        <h3 class="card-title">Audit Log & Traceability</h3>
+        <p class="card-desc">
+          ทุกการลบหรือยกเลิกเอกสารต้องระบุเหตุผลประกอบ (Void Reason) เสมอ โดยบันทึก IP, ผู้ใช้งาน และเวลาลงตาราง <code>audit_logs</code> แบบ Immutable เพื่อรองรับการตรวจสอบภายในของฝ่ายบัญชีและการเงิน
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      Finance Management System · Diagram Design v2.6 · Architecture & E2E Workflow · Generated 2026
+    </footer>
+  </div>
+</body>
+</html>

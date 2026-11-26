@@ -1,0 +1,144 @@
+{
+  "docs": [
+    {
+      "message": "success",
+      "raw": {},
+      "processed": {
+        "invoiceType": "ใบวางบิล",
+        "invoiceBook": null,
+        "invoiceID": "202608005",
+        "invoiceDate": "01 ก.ย. 69",
+        "purchaseOrderID": null,
+        "issuerName": "บริษัท ไทยเรดิเอเตอร์ แมนูแฟคเจอริ่ง จำกัด",
+        "issuerAddress": "เลขที่ 1091/244-245 ถนนเพชรบุรีตัดใหม่ แขวงมักกะสัน เขตราชเทวี กรุงเทพฯ 10400",
+        "issuerTaxID": "0105525001658",
+        "issuerPhone": "02-6517717-8 # 230",
+        "customerName": "ARB (THAILAND) CO.,LTD.",
+        "customerAddress": "300/152 Moo 1 T.Tasit A.Pluakdaeng Rayong 21140",
+        "customerTaxID": "0215548002846",
+        "customerPhone": null,
+        "items": [
+          {
+            "itemNo": "1",
+            "itemCode": "26TRMLI00005691",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 22962.5,
+            "itemDiscount": null,
+            "itemNetAmount": 24569.88
+          },
+          {
+            "itemNo": "2",
+            "itemCode": "26TRMLI00005692",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 1767.3,
+            "itemDiscount": null,
+            "itemNetAmount": 1891.01
+          },
+          {
+            "itemNo": "3",
+            "itemCode": "26TRMLI00005870",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 45925,
+            "itemDiscount": null,
+            "itemNetAmount": 49139.75
+          },
+          {
+            "itemNo": "4",
+            "itemCode": "26TRMLI00005937",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 45925,
+            "itemDiscount": null,
+            "itemNetAmount": 49139.75
+          },
+          {
+            "itemNo": "5",
+            "itemCode": "26TRMLI00006077",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 1290.3,
+            "itemDiscount": null,
+            "itemNetAmount": 1380.62
+          },
+          {
+            "itemNo": "6",
+            "itemCode": "26TRMLI00006209",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 22962.5,
+            "itemDiscount": null,
+            "itemNetAmount": 24569.88
+          },
+          {
+            "itemNo": "7",
+            "itemCode": "26TRMLI00006325",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 25167.25,
+            "itemDiscount": null,
+            "itemNetAmount": 26928.96
+          },
+          {
+            "itemNo": "8",
+            "itemCode": "26TRMLI00006362",
+            "itemName": "ใบส่งของ",
+            "itemUnit": null,
+            "itemUnitCost": null,
+            "itemTotalCost": 45925,
+            "itemDiscount": null,
+            "itemNetAmount": 49139.75
+          }
+        ],
+        "totalCost": 211924.85,
+        "discount": null,
+        "discountDescription": null,
+        "discountPercentage": null,
+        "totalCostAfterDiscount": 211924.85,
+        "vat": 14834.75,
+        "grandTotal": 226759.6,
+        "totalAmountInWords": null,
+        "paymentMethod": null,
+        "paymentReference": null
+      },
+      "confidence": {
+        "invoiceType": 0.95,
+        "invoiceBook": 0,
+        "invoiceID": 0.95,
+        "invoiceDate": 0.95,
+        "purchaseOrderID": 0,
+        "issuerName": 0.95,
+        "issuerAddress": 0.95,
+        "issuerTaxID": 0.95,
+        "issuerPhone": 0.85,
+        "customerName": 0.95,
+        "customerAddress": 0.95,
+        "customerTaxID": 0.95,
+        "customerPhone": 0,
+        "items": 0.95,
+        "totalCost": 0.95,
+        "discount": 0,
+        "discountDescription": 0,
+        "discountPercentage": 0,
+        "totalCostAfterDiscount": 0,
+        "vat": 0.95,
+        "grandTotal": 0.95,
+        "totalAmountInWords": 0,
+        "paymentMethod": 0,
+        "paymentReference": 0
+      },
+      "process_ms": 33919
+    }
+  ],
+  "docs_count": 1,
+  "process_ms": 33919
+}
